@@ -13,7 +13,7 @@ export default function VenueMap() {
   // Static map image from public folder
   const staticMapUrl = "/map-venue.png"
   
-  // Google Maps URL for jumeira hall rass elbar
+  // Google Maps URL for jumeira hall ras elbar
   const googleMapsUrl = "https://maps.app.goo.gl/7ZmjJLhbAnxvvF788?g_st=ipc"
 
   const handleMapClick = () => {
@@ -82,7 +82,7 @@ export default function VenueMap() {
 
           <div className="mt-6 text-center px-4">
             <h3 className="text-xl sm:text-2xl font-serif font-medium text-foreground mb-2">
-              {isRTL ? 'جوميرا هول رأس البر' : 'jumeira hall rass elbar'}
+              {isRTL ? 'جوميرا هول رأس البر' : 'jumeira hall ras elbar'}
             </h3>
             <p className="text-muted-foreground text-base sm:text-lg mb-3">
             </p>

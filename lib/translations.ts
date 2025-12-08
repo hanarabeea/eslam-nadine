@@ -95,7 +95,7 @@ export const translations: Translations = {
     ar: '٧:٠٠ مساءً',
   },
   location: {
-    en: 'jumeira hall rass elbar, Ras el-Bar',
+    en: 'jumeira hall ras elbar, Ras el-Bar',
     ar: 'جوميرا هول رأس البر، رأس البر',
   },
   rsvpTitle: {
