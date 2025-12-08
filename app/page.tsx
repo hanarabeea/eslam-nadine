@@ -36,12 +36,20 @@ export default function Home() {
     setIsImageLoaded(true)
   }, [])
 
-  // Preload the main image for a smoother transition
+  // Preload the main image and video for a smoother transition
   useEffect(() => {
     if (mounted) {
       const img = new Image()
       img.src = "/invitation-design.png"
       img.onload = handleImageLoad
+      
+      // Preload video to reduce loading time
+      const video = document.createElement('video')
+      video.src = "/engagement-video.mp4"
+      video.preload = "auto"
+      video.muted = true
+      video.playsInline = true
+      video.load()
     }
   }, [mounted, handleImageLoad])
 

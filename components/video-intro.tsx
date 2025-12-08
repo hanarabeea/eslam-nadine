@@ -24,6 +24,13 @@ export default function VideoIntro({ onComplete, onSkip }: VideoIntroProps) {
     video.setAttribute('webkit-playsinline', '');
     video.setAttribute('x5-playsinline', '');
     video.preload = 'auto';
+    // Start loading immediately
+    video.load();
+
+    const handleLoadedMetadata = () => {
+      // Video metadata loaded - can show video now
+      setVideoLoaded(true);
+    };
 
     const handleLoadedData = () => {
       setVideoLoaded(true);
@@ -41,6 +48,22 @@ export default function VideoIntro({ onComplete, onSkip }: VideoIntroProps) {
       if (!videoLoaded) {
         setVideoLoaded(true);
       }
+      // Try to play as soon as we can
+      if (!isPlaying) {
+        video.play().catch(() => {
+          setNeedsInteraction(true);
+        });
+      }
+    };
+
+    const handleCanPlayThrough = () => {
+      // Enough data loaded to play through
+      setVideoLoaded(true);
+      if (!isPlaying) {
+        video.play().catch(() => {
+          setNeedsInteraction(true);
+        });
+      }
     };
 
     const handlePlay = () => {
@@ -53,16 +76,18 @@ export default function VideoIntro({ onComplete, onSkip }: VideoIntroProps) {
       setVideoLoaded(true);
     };
 
-    // Timeout to prevent infinite loading - shorter timeout
+    // Very short timeout - allow skip almost immediately
     const loadingTimeout = setTimeout(() => {
       if (!videoLoaded) {
         console.log("Video loading timeout, allowing skip");
         setVideoLoaded(true);
       }
-    }, 3000); // 3 second timeout - allow skip after 3 seconds
+    }, 500); // 0.5 second timeout - allow skip almost immediately
 
+    video.addEventListener('loadedmetadata', handleLoadedMetadata);
     video.addEventListener('loadeddata', handleLoadedData);
     video.addEventListener('canplay', handleCanPlay);
+    video.addEventListener('canplaythrough', handleCanPlayThrough);
     video.addEventListener('play', handlePlay);
     video.addEventListener('playing', handlePlay);
     video.addEventListener('error', handleError);
@@ -87,8 +112,10 @@ export default function VideoIntro({ onComplete, onSkip }: VideoIntroProps) {
 
     return () => {
       clearTimeout(loadingTimeout);
+      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
       video.removeEventListener('loadeddata', handleLoadedData);
       video.removeEventListener('canplay', handleCanPlay);
+      video.removeEventListener('canplaythrough', handleCanPlayThrough);
       video.removeEventListener('play', handlePlay);
       video.removeEventListener('playing', handlePlay);
       video.removeEventListener('error', handleError);
@@ -114,10 +141,8 @@ export default function VideoIntro({ onComplete, onSkip }: VideoIntroProps) {
   };
 
   const handleContainerClick = (e: React.MouseEvent | React.TouchEvent) => {
-    // Only skip if video is playing (like opening an envelope)
-    if (isPlaying && videoLoaded) {
-      onSkip();
-    }
+    // Allow skip anytime - don't wait for video to play
+    onSkip();
   };
 
   return (
@@ -129,7 +154,7 @@ export default function VideoIntro({ onComplete, onSkip }: VideoIntroProps) {
     >
       <video 
         ref={videoRef}
-        className="w-full h-full object-cover md:object-contain pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         playsInline={true}
         muted={true}
         autoPlay={true}
@@ -137,6 +162,7 @@ export default function VideoIntro({ onComplete, onSkip }: VideoIntroProps) {
         preload="auto"
         disablePictureInPicture
         loop={false}
+        style={{ minWidth: '100%', minHeight: '100%', width: '100%', height: '100%' }}
       >
         <source src="/engagement-video.mp4" type="video/mp4" />
         Your browser does not support the video tag.
@@ -153,12 +179,13 @@ export default function VideoIntro({ onComplete, onSkip }: VideoIntroProps) {
         Skip
       </button>
 
-      {/* Loading indicator - hide after timeout or when loaded */}
+      {/* Loading indicator - hide quickly or when loaded */}
       {!videoLoaded && (
         <div className="absolute inset-0 flex items-center justify-center bg-black z-40">
           <div className="flex flex-col items-center gap-4">
             <div className="w-12 h-12 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
             <p className="text-white text-sm">Loading video...</p>
+            <p className="text-white/70 text-xs mt-2">You can skip anytime</p>
           </div>
         </div>
       )}
